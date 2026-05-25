@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: banking_postgres
+    environment:
+      POSTGRES_DB: banking_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - banking_network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: banking_app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/banking_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      JWT_SECRET: your-secret-key-must-be-at-least-32-characters-long
+      JWT_EXPIRATION: 86400000
+      SPRING_MAIL_USERNAME: your@gmail.com
+      SPRING_MAIL_PASSWORD: your_app_password
+    depends_on:
+      - postgres
+    networks:
+      - banking_network
+
+volumes:
+  postgres_data:
+
+networks:
+  banking_network:
+    driver: bridge
